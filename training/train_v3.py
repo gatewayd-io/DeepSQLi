@@ -34,8 +34,7 @@ def load_data(file_path):
 def preprocess_text(data, max_words=10000, max_len=100):
     """Tokenize and pad text data using SQLTokenizer."""
     tokenizer = SQLTokenizer(max_words=max_words)
-    tokenizer.fit_on_texts(data["Query"])
-    sequences = tokenizer.texts_to_sequences(data["Query"])
+    sequences = tokenizer.fit_transform(data["Query"])
     return sequences, tokenizer
 
 

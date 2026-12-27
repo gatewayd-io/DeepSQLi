@@ -18,9 +18,11 @@ class SQLTokenizer:
 
     def fit_on_texts(self, queries):
         # Build a token index based on the provided queries
+        self._fit_tokens(self.tokenize(query) for query in queries)
+
+    def _fit_tokens(self, tokenized_queries):
         all_tokens = set()
-        for query in queries:
-            tokens = self.tokenize(query)
+        for tokens in tokenized_queries:
             all_tokens.update(tokens)
         # Sort for deterministic ordering, then limit to max_words
         all_tokens = sorted(all_tokens)[: self.max_words]
@@ -28,9 +30,18 @@ class SQLTokenizer:
 
     def texts_to_sequences(self, queries):
         # Convert queries to sequences of token IDs
+        return self._tokens_to_sequences(self.tokenize(query) for query in queries)
+
+    def fit_transform(self, queries):
+        """Build the vocabulary and encode a training batch in one tokenization pass."""
+        # Retain tokens for this batch so the same queries need not be parsed twice.
+        tokenized_queries = [self.tokenize(query) for query in queries]
+        self._fit_tokens(tokenized_queries)
+        return self._tokens_to_sequences(tokenized_queries)
+
+    def _tokens_to_sequences(self, tokenized_queries):
         sequences = []
-        for query in queries:
-            tokens = self.tokenize(query)
+        for tokens in tokenized_queries:
             sequence = [self.token_index.get(token, 0) for token in tokens]
             sequences.append(sequence)
         return pad_sequences(sequences, maxlen=self.max_len)
